@@ -41,3 +41,25 @@ class usuario:
             result = [0, self]
 
         return result
+
+    def identificar(self):
+        # consulta para comprobar si existe el usuario (trae tambien el nombre del rol)
+        sql = """SELECT u.id_usuario, u.nombres_usuario, u.apellidos_usuario,
+                        u.correo_usuario, r.nombre_rol
+                 FROM usuario u
+                 INNER JOIN rol r ON u.id_rolFK = r.id_rol
+                 WHERE u.correo_usuario = %s
+                   AND u.password_usuario = %s
+                   AND u.estado_usuario = 'activo'"""
+
+        # cifrar contraseña
+        cifrado = hashlib.sha256()
+        cifrado.update(self.password.encode('utf8'))
+
+        # datos para la consulta
+        usuario = (self.email, cifrado.hexdigest())
+
+        cursor.execute(sql, usuario)
+        result = cursor.fetchone()
+
+        return result

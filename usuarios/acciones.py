@@ -31,3 +31,18 @@ class acciones:
             print(f"\nperfecto {registro[1].nombre} te has registrado con el email {registro[1].email}")
         else:
             print("\nno te has registrado correctamente!! (puede que el correo o el documento ya existan)")
+
+    def login(self):
+        print("\nvale!! Identificate en el sistema...")
+
+        try:
+            email = input("digita tu correo institucional: ")
+            password = input("digita tu contraseña: ")
+
+            usuario = modelo.usuario('', '', email, password)
+            login = usuario.identificar()
+
+            if email == login[3]:
+                print(f"\nBienvenid@ {login[1]}, ha ingresado correctamente como {login[4]}")
+        except Exception as e:
+                print("login incorrecto !¡ intentalo mas tarde")
