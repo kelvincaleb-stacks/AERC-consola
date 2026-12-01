@@ -44,5 +44,33 @@ class acciones:
 
             if email == login[3]:
                 print(f"\nBienvenid@ {login[1]}, ha ingresado correctamente como {login[4]}")
+                self.proximasAcciones(login)
         except Exception as e:
-                print("login incorrecto !¡ intentalo mas tarde")
+            print("login incorrecto !¡ intentalo mas tarde")
+
+    def proximasAcciones(self, usuario):
+        print("""
+        Acciones disponibles
+        - registrar programa de formacion (programa)
+        - asignar evaluador (asignar)
+        - reportes (reportes)
+        - salir (salir)
+        """)
+
+        accion = input("que quieres hacer?: ")
+
+        if accion == "programa":
+            print("\n(pendiente) registrar programa de formacion")
+            self.proximasAcciones(usuario)
+        elif accion == "asignar":
+            print("\n(pendiente) asignar evaluador")
+            self.proximasAcciones(usuario)
+        elif accion == "reportes":
+            print("\n(pendiente) reportes")
+            self.proximasAcciones(usuario)
+        elif accion == "salir":
+            print(f"OK {usuario[1]}, hasta pronto !!...")
+            exit()
+        else:
+            print("\nopcion no valida, intentalo de nuevo")
+            self.proximasAcciones(usuario)
