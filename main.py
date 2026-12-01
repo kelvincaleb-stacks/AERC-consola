@@ -1,10 +1,21 @@
 """
 Proyecto ARC - Autoevaluación SENA por consola (Python y MySQL)
-- registro y login de usuarios
-- menu: registrar programa, asignar evaluador, reportes
+- abrir un asistente
+- login o registro
+- si elegimos registro, creara un usuario en la base de datos
+- si elegimos login, identifica al usuario y nos muestra el menu
 """
 
-import usuarios.conexion as conexion
+from usuarios import acciones
 
-connect = conexion.conectar()
-print("Conectado a la base:", connect[0].database)
+print("""
+Acciones disponibles:
+   -registro
+""")
+
+hazel = acciones.acciones()
+
+accion = input("que quiere hacer?: ")
+
+if accion == "registro":
+    hazel.registro()

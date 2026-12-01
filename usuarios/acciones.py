@@ -1,0 +1,33 @@
+import usuarios.usuarios as modelo
+
+ROL_PERMITIDO = "Aseguramiento de la Calidad"
+
+class acciones:
+
+    def registro(self):
+        print("\nOK!! vamos a registrarte en el sistema...")
+        nombre = input("cual es tu nombre?: ")
+        apellidos = input("cuales son tus apellidos?: ")
+        email = input("digita tu correo institucional: ")
+
+        if not (email.endswith("@sena.edu.co") or email.endswith("@soy.sena.edu.co")):
+            print("\nel correo debe ser institucional (@sena.edu.co o @soy.sena.edu.co)")
+            return
+
+        documento = input("digita tu numero de documento: ")
+        password = input("digita tu contraseña: ")
+
+        print(f"\nRol disponible: {ROL_PERMITIDO}")
+        rol = input("cual es tu rol?: ")
+
+        if rol.strip().lower() != ROL_PERMITIDO.lower():
+            print("\npor ahora solo se puede registrar el rol Aseguramiento de la Calidad")
+            return
+
+        usuario = modelo.usuario(nombre, apellidos, email, password, documento, ROL_PERMITIDO)
+        registro = usuario.registrar()
+
+        if registro[0] >= 1:
+            print(f"\nperfecto {registro[1].nombre} te has registrado con el email {registro[1].email}")
+        else:
+            print("\nno te has registrado correctamente!! (puede que el correo o el documento ya existan)")
