@@ -1,6 +1,7 @@
 import datetime
 import usuarios.usuarios as modelo
 import programas.acciones
+import registros.acciones
 
 ROLES = {
     "1": "Aseguramiento de la Calidad"
@@ -90,7 +91,8 @@ class acciones:
         accion = input("   Opcion >> ")
 
         if accion == "1":
-            print("\n(pendiente) registrar registro calificado")
+            hazEl = registros.acciones.acciones()
+            hazEl.crear(usuario)
             self.proximasAcciones(usuario)
         elif accion == "2":
             hazEl = programas.acciones.acciones()
