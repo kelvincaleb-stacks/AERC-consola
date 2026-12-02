@@ -1,5 +1,6 @@
 import datetime
 import usuarios.usuarios as modelo
+import programas.acciones
 
 ROLES = {
     "1": "Aseguramiento de la Calidad"
@@ -63,59 +64,62 @@ class acciones:
 
     def proximasAcciones(self, usuario):
         hoy = datetime.datetime.now()
-        fecha = f"{DIAS[hoy.weekday()]} {hoy.day} {MESES[hoy.month - 1]} {hoy.year}"
+        fecha = f"{DIAS[hoy.weekday()]} {hoy.day} de {MESES[hoy.month - 1]} de {hoy.year}"
 
-        print("\n" + "=" * 60)
-        print(f"Bienvenido(a) {usuario[1]} - {usuario[4]}")
-        print(CENTRO)
-        print(fecha)
-        print("=" * 60)
+       
+        print("|  ARC - Autoevaluacion de programas".ljust(59) + "|")
+        print(f"|  Hola, {usuario[1]} ({usuario[4]})".ljust(59) + "|")
+        print(f"|  {CENTRO}".ljust(59) + "|")
+        print(f"|  {fecha}".ljust(59) + "|")
+      
 
         print("""
-====== MENU PRINCIPAL ======
-1. Agregar Registro Calificado
-2. Ver programas
-3. Crear autoevaluacion
-4. Ver autoevaluaciones
-5. Subir evidencia
-6. Ver evidencias
-7. Calificar evidencias
-8. Ver mis datos
-0. Cerrar sesion
+   QUE DESEAS HACER?
+
+   [1] Registrar registro calificado
+   [2] Consultar programas
+   [3] Nueva autoevaluacion
+   [4] Mis autoevaluaciones
+   [5] Cargar evidencia
+   [6] Consultar evidencias
+   [7] Evaluar evidencias
+   [8] Mi perfil
+   [0] Salir
 """)
 
-        accion = input("Elige una opcion: ")
+        accion = input("   Opcion >> ")
 
         if accion == "1":
-            print("\n(pendiente) agregar registro calificado")
+            print("\n(pendiente) registrar registro calificado")
             self.proximasAcciones(usuario)
         elif accion == "2":
-            print("\n(pendiente) ver programas")
+            hazEl = programas.acciones.acciones()
+            hazEl.mostrar(usuario)
             self.proximasAcciones(usuario)
         elif accion == "3":
-            print("\n(pendiente) crear autoevaluacion")
+            print("\n(pendiente) nueva autoevaluacion")
             self.proximasAcciones(usuario)
         elif accion == "4":
-            print("\n(pendiente) ver autoevaluaciones")
+            print("\n(pendiente) mis autoevaluaciones")
             self.proximasAcciones(usuario)
         elif accion == "5":
-            print("\n(pendiente) subir evidencia")
+            print("\n(pendiente) cargar evidencia")
             self.proximasAcciones(usuario)
         elif accion == "6":
-            print("\n(pendiente) ver evidencias")
+            print("\n(pendiente) consultar evidencias")
             self.proximasAcciones(usuario)
         elif accion == "7":
-            print("\n(pendiente) calificar evidencias")
+            print("\n(pendiente) evaluar evidencias")
             self.proximasAcciones(usuario)
         elif accion == "8":
-            print("\n------ MIS DATOS ------")
+            print("\n--- MI PERFIL ---")
             print(f"Nombres:   {usuario[1]}")
             print(f"Apellidos: {usuario[2]}")
             print(f"Correo:    {usuario[3]}")
             print(f"Rol:       {usuario[4]}")
             self.proximasAcciones(usuario)
         elif accion == "0":
-            print(f"\nOK {usuario[1]}, hasta pronto !!...")
+            print(f"\nHasta pronto, {usuario[1]}!!")
             exit()
         else:
             print("\nopcion no valida, intentalo de nuevo")
