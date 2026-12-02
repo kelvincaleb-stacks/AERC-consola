@@ -1,5 +1,5 @@
 import datetime
-import usuarios.usuario as modelo
+import usuarios.usuarios as modelo
 
 ROLES = {
     "1": "Aseguramiento de la Calidad"
