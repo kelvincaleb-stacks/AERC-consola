@@ -68,10 +68,10 @@ class acciones:
         fecha = f"{DIAS[hoy.weekday()]} {hoy.day} de {MESES[hoy.month - 1]} de {hoy.year}"
 
        
-        print("|  ARC - Autoevaluacion de programas".ljust(59) + "|")
-        print(f"|  Hola, {usuario[1]} ({usuario[4]})".ljust(59) + "|")
-        print(f"|  {CENTRO}".ljust(59) + "|")
-        print(f"|  {fecha}".ljust(59) + "|")
+        print("\nARC - Autoevaluacion de programas".ljust(59) + "*")
+        print(f"*  Hola, {usuario[1]} ({usuario[4]})".ljust(59) + "*")
+        print(f"*  {CENTRO}".ljust(59) + "*")
+        print(f"*  {fecha}".ljust(59) + "*")
       
 
         print("""

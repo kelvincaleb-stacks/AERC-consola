@@ -10,16 +10,19 @@ from usuarios import acciones
 
 print("""
 Acciones disponibles:
-   -registro
-   -login
+   -(1)registro
+   -(2)login
 """)
 
 hazel = acciones.acciones()
 
 accion = input("que quiere hacer?: ")
 
-if accion == "registro":
+if accion == "1":
     hazel.registro()
 
-elif accion == "login":
+elif accion == "2":
     hazel.login()
+
+else:
+    print("\n! Accion no valida...!")

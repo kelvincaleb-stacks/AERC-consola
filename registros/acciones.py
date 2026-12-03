@@ -9,7 +9,7 @@ class acciones:
 
         # paso 1: elegir el programa
         print("\n--- 1. elige el programa de formacion ---")
-        filtro = input("escribe parte del nombre del programa (o enter para ver todos): ")
+        filtro = input("escribe parte del nombre del programa : ")
         programas = reg.listar_programas(filtro)
 
         if len(programas) == 0:
@@ -39,7 +39,7 @@ class acciones:
 
         # paso 2: elegir el centro de formacion
         print("\n--- 2. elige el centro de formacion ---")
-        filtro = input("escribe parte del nombre o del municipio (o enter para ver todos): ")
+        filtro = input("escribe parte del nombre o del municipio : ")
         centros = reg.listar_centros(filtro)
 
         if len(centros) == 0:
@@ -67,4 +67,4 @@ class acciones:
 
         print(f"\ncentro elegido: {centro[2]} - {centro[3]}")
 
-        print("\n(gracias por la informacion,despues del jueves terminamos")
+        print("\n(estamos en proceso de creacion @kelvin Caleb Capote Mañunga )")
