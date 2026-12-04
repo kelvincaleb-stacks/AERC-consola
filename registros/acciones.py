@@ -1,32 +1,33 @@
+import datetime
 import registros.registro as modelo
 
 class acciones:
 
     def crear(self, usuario):
-        print(f"\nOK {usuario[1]} !! vamos a registrar un registro calificado...")
+        print(f"\nOK {usuario[1]} !! vamos a agregar un registro calificado...")
 
         reg = modelo.registro()
 
         # paso 1: elegir el programa
         print("\n--- 1. elige el programa de formacion ---")
-        filtro = input("escribe parte del nombre del programa : ")
+        filtro = input("escribe parte del nombre del programa (o enter para ver todos): ")
         programas = reg.listar_programas(filtro)
 
         if len(programas) == 0:
             print("\nno se encontraron programas con ese nombre")
             return
 
-        print("****************************************************")
+        print("\n" + "=" * 100)
         print(f"{'ID':<5}{'CODIGO':<14}{'PROGRAMA':<52}{'AREA'}")
-        print("****************************************************")
+        print("=" * 100)
         for p in programas:
             print(f"{p[0]:<5}{p[1]:<14}{p[2][:50]:<52}{p[3]}")
-        print("***************************************************")
+        print("=" * 100)
 
         id_programa = input("\ndigita el ID del programa: ")
 
         if not id_programa.isdigit():
-            print("\n el ID debe ser un numero")
+            print("\nel ID debe ser un numero")
             return
 
         programa = reg.buscar_programa(id_programa)
@@ -37,34 +38,40 @@ class acciones:
 
         print(f"\nprograma elegido: {programa[2]} ({programa[1]})")
 
-        # paso 2: elegir el centro de formacion
-        print("\n--- 2. elige el centro de formacion ---")
-        filtro = input("escribe parte del nombre o del municipio : ")
-        centros = reg.listar_centros(filtro)
+        # paso 2: elegir el registro calificado del programa
+        print("\n--- 2. elige el registro calificado ---")
+        registros = reg.listar_por_programa(programa[0])
 
-        if len(centros) == 0:
-            print("\nno se encontraron centros con ese nombre")
+        if len(registros) == 0:
+            print("\neste programa no tiene registros calificados")
             return
 
-        print("\n""**********************************************************")
-        print(f"{'ID':<5}{'CODIGO':<9}{'CENTRO':<60}{'MUNICIPIO'}")
-        print("***********************************************************")
-        for c in centros:
-            print(f"{c[0]:<5}{c[1]:<9}{c[2][:58]:<60}{c[3]}")
-        print("***********************************************************")
+        print("\n" + "=" * 100)
+        print(f"{'ID':<5}{'CODIGO':<16}{'MODALIDAD':<14}{'CENTRO'}")
+        print("=" * 100)
+        for r in registros:
+            print(f"{r[0]:<5}{r[1]:<16}{r[2]:<14}{r[3]}")
+        print("=" * 100)
 
-        id_centro = input("\ndigita el ID del centro: ")
+        id_registro = input("\ndigita el ID del registro calificado: ")
 
-        if not id_centro.isdigit():
-            print("\n el ID debe ser un numero")
+        if not id_registro.isdigit():
+            print("\nel ID debe ser un numero")
             return
 
-        centro = reg.buscar_centro(id_centro)
+        registro = reg.buscar_registro(id_registro, programa[0])
 
-        if centro is None:
-            print("\nese ID de centro no existe")
+        if registro is None:
+            print("\nese registro no pertenece a este programa")
             return
 
-        print(f"\ncentro elegido: {centro[2]} - {centro[3]}")
+        # paso 3: fechas automaticas a partir de hoy
+        fechas = reg.calcular_fechas(datetime.date.today())
 
-        print("\n(estamos en proceso de creacion @kelvin Caleb Capote Mañunga )")
+        print(f"\nregistro elegido: {registro[1]}")
+        print("\n--- fechas del registro calificado ---")
+        print(f"Fecha inicial:            {fechas[0]}")
+        print(f"Fecha fin (7 años):       {fechas[1]}")
+        print(f"Fecha de renovacion:      {fechas[2]}")
+        print(f"Primera autoevaluacion:   {fechas[3]}")
+        print(f"Segunda autoevaluacion:   {fechas[4]}")
