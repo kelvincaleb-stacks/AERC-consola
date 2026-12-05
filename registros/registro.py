@@ -15,13 +15,12 @@ def sumar_meses(fecha, meses):
 
 class registro:
 
-    def __init__(self, programa_id=0, centro_id=0, codigo="", modalidad="", fecha="", documento=""):
+    def __init__(self, programa_id=0, centro_id=0, codigo="", modalidad="", fecha="", documento=None):
         self.programa_id = programa_id
         self.centro_id = centro_id
         self.codigo = codigo
         self.modalidad = modalidad
         self.fecha = fecha
-        self.documento = documento
 
     def calcular_fechas(self, inicio):
         fin = sumar_meses(inicio, 84)
@@ -65,11 +64,35 @@ class registro:
         return result
 
     def buscar_registro(self, id_registro, id_programa):
-        sql = """SELECT id_registro_calificado, codigo_registro
-                 FROM registro_calificado
-                 WHERE id_registro_calificado = %s AND id_programaFK = %s"""
+        # trae las fechas del registro y cuantos registros mas nuevos tiene el mismo programa y centro
+        sql = """SELECT r.id_registro_calificado, r.codigo_registro,
+                        r.fecha_otorgamiento_registro, r.fecha_vencimiento_registro,
+                        r.id_centro_formacionFK, r.modalidad_registro,
+                        (SELECT COUNT(*) FROM registro_calificado n
+                         WHERE n.id_programaFK = r.id_programaFK
+                           AND n.id_centro_formacionFK = r.id_centro_formacionFK
+                           AND n.fecha_otorgamiento_registro > r.fecha_otorgamiento_registro) AS renovado
+                 FROM registro_calificado r
+                 WHERE r.id_registro_calificado = %s AND r.id_programaFK = %s"""
 
         cursor.execute(sql, (id_registro, id_programa))
         result = cursor.fetchone()
+
+        return result
+    def guardar(self):
+        sql = """INSERT INTO registro_calificado
+                 (id_programaFK, id_centro_formacionFK, codigo_registro,
+                  modalidad_registro, fecha_otorgamiento_registro)
+                 VALUES(%s, %s, %s, %s, %s)"""
+        datos = (self.programa_id, self.centro_id, self.codigo,
+                 self.modalidad, self.fecha)
+
+        try:
+            cursor.execute(sql, datos)
+            database.commit()
+            result = [cursor.rowcount, self]
+        except:
+            database.rollback()
+            result = [0, self]
 
         return result
