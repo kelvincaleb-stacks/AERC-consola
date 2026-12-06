@@ -1,12 +1,12 @@
 import mysql.connector
-
 def conectar():
     database = mysql.connector.connect(
         host="localhost",
-        user="root",
+     user="root",
         passwd="",
         database="aerc_sena_v2",
-        port=3306
+        port=3306,
+        autocommit=True
     )
 
     #print(database)
