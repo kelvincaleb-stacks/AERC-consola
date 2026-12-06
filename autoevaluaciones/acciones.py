@@ -1,4 +1,5 @@
 import datetime
+import textwrap
 import autoevaluaciones.autoevaluacion as modelo
 import registros.registro as modelo_registro
 
@@ -122,4 +123,48 @@ class acciones:
 
         print(f"\ncondicion elegida: {condicion[1]}")
 
-        print("\n(pendiente) falta listar las evidencias de esta condicion")
+        # paso 5: listar las evidencias de la condicion
+        print("\n--- 4. elige la evidencia ---")
+        evidencias = auto.listar_evidencias(condicion[0])
+
+        print("\n" + "=" * 100)
+        print(f"{'CODIGO':<10}{'EVIDENCIA':<76}{'ESTADO'}")
+        print("=" * 100)
+        for e in evidencias:
+            resumen = " ".join(e[2].split())
+            if len(resumen) > 72:
+                resumen = resumen[:72] + "..."
+            estado = "SUBIDA" if e[3] > 0 else "PENDIENTE"
+            print(f"{e[1]:<10}{resumen:<76}{estado}")
+        print("=" * 100)
+
+        codigo = input("\ndigita el CODIGO de la evidencia (por ejemplo 1.1.1.1): ").strip()
+
+        evidencia = auto.buscar_evidencia(codigo, condicion[0])
+
+        if evidencia is None:
+            print("\nesa evidencia no existe en esta condicion")
+            return
+
+        # paso 6: detalle de la evidencia
+        print("\n--- DETALLE DE LA EVIDENCIA ---")
+        print(f"Condicion: {condicion[1]}")
+        print(f"Codigo:    {evidencia[1]}")
+        print("Lo que se debe subir:")
+
+        for linea in evidencia[2].splitlines():
+            if linea.strip() == "":
+                print("")
+            else:
+                print(textwrap.fill(linea, width=80, initial_indent="   ", subsequent_indent="   "))
+
+        subida = auto.buscar_subida(evidencia[0])
+
+        if subida is None:
+            print("\nEstado:    PENDIENTE (todavia no se ha subido el documento)")
+        else:
+            print(f"\nEstado:    SUBIDA el {subida[2]}")
+            print(f"Documento: {subida[0]}")
+            print(f"Enlace:    {subida[1]}")
+
+        print("\n(pendiente) falta subir el documento de esta evidencia")

@@ -76,3 +76,38 @@ class autoevaluacion:
         result = cursor.fetchone()
 
         return result
+
+    def listar_evidencias(self, id_condicion):
+        sql = """SELECT i.id_item, i.codigo_item, i.descripcion_item,
+                        (SELECT COUNT(*) FROM evidencia e
+                         WHERE e.id_itemFK = i.id_item AND e.id_autoevaluacionFK = %s) AS subidas
+                 FROM item i
+                 WHERE i.id_condicionFK = %s
+                 ORDER BY i.id_item"""
+
+        cursor.execute(sql, (self.id, id_condicion))
+        result = cursor.fetchall()
+
+        return result
+
+    def buscar_evidencia(self, codigo, id_condicion):
+        sql = """SELECT id_item, codigo_item, descripcion_item
+                 FROM item
+                 WHERE codigo_item = %s AND id_condicionFK = %s"""
+
+        cursor.execute(sql, (codigo, id_condicion))
+        result = cursor.fetchone()
+
+        return result
+
+    def buscar_subida(self, id_item):
+        sql = """SELECT nombre_evidencia, enlace_evidencia, fecha_carga_evidencia
+                 FROM evidencia
+                 WHERE id_autoevaluacionFK = %s AND id_itemFK = %s
+                 ORDER BY id_evidencia DESC
+                 LIMIT 1"""
+
+        cursor.execute(sql, (self.id, id_item))
+        result = cursor.fetchone()
+
+        return result
