@@ -1,0 +1,78 @@
+import usuarios.conexion as conexion
+
+connect = conexion.conectar()
+database = connect[0]
+cursor = connect[1]
+
+class autoevaluacion:
+
+    def __init__(self, registro_id=0, numero=0):
+        self.id = 0
+        self.registro_id = registro_id
+        self.numero = numero
+
+    def listar_registros(self, id_programa):
+        sql = """SELECT r.id_registro_calificado, r.codigo_registro,
+                        r.fecha_vencimiento_registro, c.nombre_centro_formacion
+                 FROM registro_calificado r
+                 INNER JOIN centro_formacion c ON r.id_centro_formacionFK = c.id_centro_formacion
+                 WHERE r.id_programaFK = %s
+                 ORDER BY r.id_registro_calificado"""
+
+        cursor.execute(sql, (id_programa,))
+        result = cursor.fetchall()
+
+        return result
+
+    def buscar_registro(self, id_registro, id_programa):
+        sql = """SELECT id_registro_calificado, codigo_registro
+                 FROM registro_calificado
+                 WHERE id_registro_calificado = %s AND id_programaFK = %s"""
+
+        cursor.execute(sql, (id_registro, id_programa))
+        result = cursor.fetchone()
+
+        return result
+
+    def listar_por_registro(self):
+        sql = """SELECT id_autoevaluacion, numero_autoevaluacion, estado_autoevaluacion
+                 FROM autoevaluacion
+                 WHERE id_registro_calificadoFK = %s
+                 ORDER BY numero_autoevaluacion"""
+
+        cursor.execute(sql, (self.registro_id,))
+        result = cursor.fetchall()
+
+        return result
+
+    def guardar(self):
+        sql = """INSERT INTO autoevaluacion
+                 (id_registro_calificadoFK, numero_autoevaluacion, fecha_inicio_autoevaluacion)
+                 VALUES(%s, %s, CURDATE())"""
+
+        try:
+            cursor.execute(sql, (self.registro_id, self.numero))
+            database.commit()
+            self.id = cursor.lastrowid
+            result = [cursor.rowcount, self]
+        except:
+            database.rollback()
+            result = [0, self]
+
+        return result
+
+    def listar_condiciones(self):
+        sql = "SELECT id_condicion, nombre_condicion, peso_condicion FROM condicion ORDER BY id_condicion"
+
+        cursor.execute(sql)
+        result = cursor.fetchall()
+
+        return result
+
+    def buscar_condicion(self, id_condicion):
+        sql = "SELECT id_condicion, nombre_condicion FROM condicion WHERE id_condicion = %s"
+
+        cursor.execute(sql, (id_condicion,))
+        result = cursor.fetchone()
+
+        return result

@@ -1,0 +1,125 @@
+import datetime
+import autoevaluaciones.autoevaluacion as modelo
+import registros.registro as modelo_registro
+
+class acciones:
+
+    def crear(self, usuario):
+        print(f"\nOK {usuario[1]} !! vamos a crear una autoevaluacion...")
+
+        reg = modelo_registro.registro()
+
+        # paso 1: elegir el programa
+        print("\n--- 1. elige el programa de formacion ---")
+        filtro = input("escribe parte del nombre del programa (o enter para ver todos): ")
+        programas = reg.listar_programas(filtro)
+
+        if len(programas) == 0:
+            print("\nno se encontraron programas con ese nombre")
+            return
+
+        print("\n" + "=" * 100)
+        print(f"{'ID':<5}{'CODIGO':<14}{'PROGRAMA':<52}{'AREA'}")
+        print("=" * 100)
+        for p in programas:
+            print(f"{p[0]:<5}{p[1]:<14}{p[2][:50]:<52}{p[3]}")
+        print("=" * 100)
+
+        id_programa = input("\ndigita el ID del programa: ")
+
+        if not id_programa.isdigit():
+            print("\nel ID debe ser un numero")
+            return
+
+        programa = reg.buscar_programa(id_programa)
+
+        if programa is None:
+            print("\nese ID de programa no existe")
+            return
+
+        print(f"\nprograma elegido: {programa[2]} ({programa[1]})")
+
+        # paso 2: elegir el registro calificado ya creado para ese programa
+        print("\n--- 2. elige el registro calificado ---")
+        auto = modelo.autoevaluacion()
+        registros = auto.listar_registros(programa[0])
+
+        if len(registros) == 0:
+            print("\neste programa no tiene registros calificados, crealo primero con la opcion 1")
+            return
+
+        hoy = datetime.date.today()
+
+        print("\n" + "=" * 100)
+        print(f"{'ID':<5}{'CODIGO':<16}{'ESTADO':<16}{'CENTRO'}")
+        print("=" * 100)
+        for r in registros:
+            estado = "VIGENTE" if r[2] >= hoy else "VENCIDO"
+            print(f"{r[0]:<5}{r[1]:<16}{estado:<16}{r[3]}")
+        print("=" * 100)
+
+        id_registro = input("\ndigita el ID del registro calificado: ")
+
+        if not id_registro.isdigit():
+            print("\nel ID debe ser un numero")
+            return
+
+        registro = auto.buscar_registro(id_registro, programa[0])
+
+        if registro is None:
+            print("\nese registro no pertenece a este programa")
+            return
+
+        print(f"\nregistro elegido: {registro[1]}")
+
+        # paso 3: usar la autoevaluacion en proceso o crear la que sigue
+        auto = modelo.autoevaluacion(registro[0])
+        existentes = auto.listar_por_registro()
+        en_proceso = [a for a in existentes if a[2] == "en_proceso"]
+
+        if len(en_proceso) > 0:
+            auto.id = en_proceso[0][0]
+            auto.numero = en_proceso[0][1]
+            print(f"\nseguimos con la autoevaluacion {auto.numero} que esta en proceso")
+        else:
+            numero = max([a[1] for a in existentes]) + 1 if len(existentes) > 0 else 1
+
+            if numero > 2:
+                print("\neste registro ya tiene sus dos autoevaluaciones cerradas")
+                return
+
+            auto.numero = numero
+            guardar = auto.guardar()
+
+            if guardar[0] >= 1:
+                print(f"\nperfecto {usuario[1]}, se creo la autoevaluacion {numero} con fecha de hoy")
+            else:
+                print("\nno se pudo crear la autoevaluacion")
+                return
+
+        # paso 4: listar las condiciones
+        print("\n--- 3. elige la condicion ---")
+        condiciones = auto.listar_condiciones()
+
+        print("\n" + "=" * 80)
+        print(f"{'ID':<5}{'CONDICION':<62}{'PESO'}")
+        print("=" * 80)
+        for c in condiciones:
+            print(f"{c[0]:<5}{c[1]:<62}{c[2]}%")
+        print("=" * 80)
+
+        id_condicion = input("\ndigita el ID de la condicion: ")
+
+        if not id_condicion.isdigit():
+            print("\nel ID debe ser un numero")
+            return
+
+        condicion = auto.buscar_condicion(id_condicion)
+
+        if condicion is None:
+            print("\nesa condicion no existe")
+            return
+
+        print(f"\ncondicion elegida: {condicion[1]}")
+
+        print("\n(pendiente) falta listar las evidencias de esta condicion")

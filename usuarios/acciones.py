@@ -1,6 +1,7 @@
 import datetime
 import usuarios.usuarios as modelo
 import registros.acciones
+import autoevaluaciones.acciones
 
 ROLES = {
     "1": "Aseguramiento de la Calidad"
@@ -89,7 +90,8 @@ class acciones:
             hazEl.crear(usuario)
             self.proximasAcciones(usuario)
         elif accion == "2":
-            print("\n(pendiente) crear autoevaluacion")
+            hazEl = autoevaluaciones.acciones.acciones()
+            hazEl.crear(usuario)
             self.proximasAcciones(usuario)
         elif accion == "3":
             print("\n(pendiente) renovar registro calificado")
