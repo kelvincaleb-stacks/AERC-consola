@@ -1,7 +1,15 @@
 import datetime
+import os
+import shutil
 import textwrap
 import autoevaluaciones.autoevaluacion as modelo
 import registros.registro as modelo_registro
+
+# carpeta evidencias dentro del proyecto (junto a main.py)
+RUTA_EVIDENCIAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "evidencias")
+
+EXTENSIONES = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".png", ".jpg", ".jpeg", ".zip"]
+TAMANO_MAXIMO = 20 * 1024 * 1024
 
 class acciones:
 
@@ -165,6 +173,62 @@ class acciones:
         else:
             print(f"\nEstado:    SUBIDA el {subida[2]}")
             print(f"Documento: {subida[0]}")
-            print(f"Enlace:    {subida[1]}")
+            print(f"Guardado:  {subida[1]}")
 
-        print("\n(pendiente) falta subir el documento de esta evidencia")
+        # paso 7: subir el documento desde el computador si todavia no esta subido
+        if subida is None:
+            subir = input("\nquieres subir el documento de esta evidencia? (s/n): ")
+
+            if subir.lower() != "s":
+                print("\nOK, no se subio nada")
+                return
+
+            print("\ntip: puedes arrastrar el archivo a la terminal para pegar su ruta")
+            ruta = input("ruta del documento en tu computador: ").strip().strip('"').strip("'")
+
+            if not os.path.isfile(ruta):
+                print("\nese archivo no existe, revisa la ruta")
+                return
+
+            extension = os.path.splitext(ruta)[1].lower()
+
+            if extension not in EXTENSIONES:
+                print(f"\nese tipo de archivo no se permite, usa: {', '.join(EXTENSIONES)}")
+                return
+
+            if os.path.getsize(ruta) > TAMANO_MAXIMO:
+                print("\nel archivo no puede pesar mas de 20 MB")
+                return
+
+            nombre_original = os.path.basename(ruta)
+
+            # copiar el archivo a la carpeta evidencias del proyecto
+            os.makedirs(RUTA_EVIDENCIAS, exist_ok=True)
+            marca = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+            nombre_guardado = f"aut{auto.id}_{evidencia[1]}_{marca}{extension}"
+            destino = os.path.join(RUTA_EVIDENCIAS, nombre_guardado)
+
+            try:
+                shutil.copy2(ruta, destino)
+            except Exception as e:
+                print("\nno se pudo copiar el archivo")
+                return
+
+            resultado = auto.guardar_evidencia(evidencia[0], usuario[0], nombre_original, f"evidencias/{nombre_guardado}")
+
+            if resultado[0] >= 1:
+                print(f"\nperfecto {usuario[1]}, quedo subido el documento de la evidencia {evidencia[1]}")
+                print(f"se guardo como: evidencias/{nombre_guardado}")
+            else:
+                os.remove(destino)
+                print("\nno se pudo subir el documento")
+                return
+
+        # paso 8: con el documento subido aparece la opcion de asignar evaluador
+        print("\n   [1] Asignar evaluador")
+        print("   [0] Volver al menu")
+
+        opcion = input("   Opcion >> ")
+
+        if opcion == "1":
+            print("\n(pendiente) asignar evaluador")
