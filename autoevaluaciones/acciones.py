@@ -11,6 +11,9 @@ RUTA_EVIDENCIAS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(_
 EXTENSIONES = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".png", ".jpg", ".jpeg", ".zip"]
 TAMANO_MAXIMO = 20 * 1024 * 1024
 
+# cada evidencia solo puede tener 4 evaluadores
+MAXIMO_EVALUADORES = 4
+
 class acciones:
 
     def crear(self, usuario):
@@ -286,7 +289,7 @@ class acciones:
                 print("\nno se pudo subir el documento")
                 return
 
-        # paso 7: con el documento subido aparece la opcion de asignar evaluador
+                # paso 7: con el documento subido aparece la opcion de asignar evaluador
         print("\n   [1] Asignar evaluador")
         print("   [0] Volver al menu")
 
@@ -305,7 +308,15 @@ class acciones:
         cargos = auto.listar_cargos_evidencia(evidencia[0])
 
         while True:
+            asignados = auto.contar_asignaciones(id_evidencia[0])
+
+            if asignados >= MAXIMO_EVALUADORES:
+                print(f"\nla evidencia {evidencia[1]} ya tiene sus {MAXIMO_EVALUADORES} evaluadores asignados, no se pueden asignar mas")
+                print("volviendo al menu principal...")
+                return
+
             print(f"\n--- 5. asignar evaluador a la evidencia {evidencia[1]} ---")
+            print(f"evaluadores asignados: {asignados} de {MAXIMO_EVALUADORES}")
             print("cargos que la evaluan:")
 
             for cargo in cargos:
@@ -336,7 +347,7 @@ class acciones:
                 print("\nese ID no es de un evaluador de esta evidencia")
                 continue
 
-            resultado = auto.asignar(id_evidencia[0], persona[0], usuario[0])
+            resultado = auto.asignar(id_evidencia[0], persona[0], usuario[0], MAXIMO_EVALUADORES)
 
             if resultado[0] >= 1:
                 print(f"\nperfecto {usuario[1]}, {persona[1]} {persona[2]} quedo asignado(a) a la evidencia {evidencia[1]}")

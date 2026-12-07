@@ -201,13 +201,23 @@ class autoevaluacion:
 
         return result
 
-    def asignar(self, id_evidencia, id_evaluador, id_asigna):
+    def contar_asignaciones(self, id_evidencia):
+        sql = "SELECT COUNT(*) FROM asignacion WHERE id_evidenciaFK = %s"
+
+        cursor.execute(sql, (id_evidencia,))
+        result = cursor.fetchone()
+
+        return result[0]
+
+    def asignar(self, id_evidencia, id_evaluador, id_asigna, maximo):
+        # solo inserta si la evidencia todavia no llego al maximo de evaluadores
         sql = """INSERT INTO asignacion
                  (id_evidenciaFK, id_usuario_evaluadorFK, id_usuario_asignaFK)
-                 VALUES(%s, %s, %s)"""
+                 SELECT %s, %s, %s FROM DUAL
+                 WHERE (SELECT COUNT(*) FROM asignacion WHERE id_evidenciaFK = %s) < %s"""
 
         try:
-            cursor.execute(sql, (id_evidencia, id_evaluador, id_asigna))
+            cursor.execute(sql, (id_evidencia, id_evaluador, id_asigna, id_evidencia, maximo))
             database.commit()
             result = [cursor.rowcount, self]
         except:
