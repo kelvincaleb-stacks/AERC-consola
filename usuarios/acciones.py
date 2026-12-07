@@ -98,7 +98,8 @@ class acciones:
             hazEl.crear(usuario)
             self.proximasAcciones(usuario)
         elif accion == "3":
-            print("\n(pendiente) renovar registro calificado")
+            hazEl = autoevaluaciones.acciones.acciones()
+            hazEl.renovar(usuario)
             self.proximasAcciones(usuario)
         elif accion == "0":
             print(f"\nHasta pronto, {usuario[1]}!!")
