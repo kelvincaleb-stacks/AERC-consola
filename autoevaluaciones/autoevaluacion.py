@@ -225,3 +225,40 @@ class autoevaluacion:
             result = [0, self]
 
         return result
+
+    def programa_de_evidencia(self, id_evidencia):
+        sql = """SELECT r.id_programaFK
+                 FROM evidencia e
+                 INNER JOIN autoevaluacion au ON e.id_autoevaluacionFK = au.id_autoevaluacion
+                 INNER JOIN registro_calificado r ON au.id_registro_calificadoFK = r.id_registro_calificado
+                 WHERE e.id_evidencia = %s"""
+
+        cursor.execute(sql, (id_evidencia,))
+        result = cursor.fetchone()
+
+        return result[0]
+
+    def tiene_cargo_de_un_programa(self, id_usuario):
+        # cuenta los cargos de la persona que solo pueden evaluar un programa (Instructor, Egresado, Aprendiz)
+        sql = """SELECT COUNT(*)
+                 FROM usuario_cargo uc
+                 INNER JOIN cargo c ON uc.id_cargoFK = c.id_cargo
+                 WHERE uc.id_usuarioFK = %s AND c.un_solo_programa = 1"""
+
+        cursor.execute(sql, (id_usuario,))
+        result = cursor.fetchone()
+
+        return result[0]
+
+    def programas_del_evaluador(self, id_usuario):
+        sql = """SELECT DISTINCT r.id_programaFK
+                 FROM asignacion a
+                 INNER JOIN evidencia e ON a.id_evidenciaFK = e.id_evidencia
+                 INNER JOIN autoevaluacion au ON e.id_autoevaluacionFK = au.id_autoevaluacion
+                 INNER JOIN registro_calificado r ON au.id_registro_calificadoFK = r.id_registro_calificado
+                 WHERE a.id_usuario_evaluadorFK = %s"""
+
+        cursor.execute(sql, (id_usuario,))
+        result = cursor.fetchall()
+
+        return result

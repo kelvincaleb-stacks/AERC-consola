@@ -3,26 +3,29 @@ Proyecto ARC - Autoevaluación SENA por consola (Python y MySQL)
 - abrir un asistente
 - login o registro
 - si elegimos registro, creara un usuario en la base de datos
-- si elegimos login, identifica al usuario y nos muestra el menu
+- si elegimos login, identifica al usuario y nos muestra su menu
 """
 
 from usuarios import acciones
+import evaluadores.acciones
 
 print("""
 Acciones disponibles:
-   -(1)registro
-   -(2)login
+   -registro    (Aseguramiento de la Calidad)
+   -evaluador   (registro de evaluador)
+   -login
 """)
 
 hazel = acciones.acciones()
 
 accion = input("que quiere hacer?: ")
 
-if accion == "1":
+if accion == "registro":
     hazel.registro()
 
-elif accion == "2":
-    hazel.login()
+elif accion == "evaluador":
+    hazEl = evaluadores.acciones.acciones()
+    hazEl.registro()
 
-else:
-    print("\n! Accion no valida...!")
+elif accion == "login":
+    hazel.login()

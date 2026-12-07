@@ -2,6 +2,7 @@ import datetime
 import usuarios.usuarios as modelo
 import registros.acciones
 import autoevaluaciones.acciones
+import evaluadores.acciones
 
 ROLES = {
     "1": "Aseguramiento de la Calidad"
@@ -52,7 +53,7 @@ class acciones:
         print("\nvale!! Identificate en el sistema...")
 
         try:
-            email = input("digita tu correo institucional: ")
+            email = input("digita tu correo: ")
             password = input("digita tu contraseña: ")
 
             usuario = modelo.usuario('', '', email, password)
@@ -63,7 +64,11 @@ class acciones:
             correcto = False
 
         if correcto:
-            self.proximasAcciones(login)
+            if login[4] == "Evaluador":
+                hazEl = evaluadores.acciones.acciones()
+                hazEl.panel(login)
+            else:
+                self.proximasAcciones(login)
         else:
             print("login incorrecto !¡ intentalo mas tarde")
 

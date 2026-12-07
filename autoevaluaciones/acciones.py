@@ -298,6 +298,17 @@ class acciones:
         if opcion == "1":
             self.asignar_evaluador(auto, evidencia, usuario)
 
+    def evalua_otro_programa(self, auto, id_usuario, id_programa):
+        # Instructor, Egresado y Aprendiz solo pueden evaluar un programa de formacion
+        if auto.tiene_cargo_de_un_programa(id_usuario) == 0:
+            return False
+
+        for otro in auto.programas_del_evaluador(id_usuario):
+            if otro[0] != id_programa:
+                return True
+
+        return False
+
     def asignar_evaluador(self, auto, evidencia, usuario):
         id_evidencia = auto.buscar_id_evidencia(evidencia[0])
 
@@ -305,6 +316,7 @@ class acciones:
             print("\nprimero hay que subir el documento de la evidencia")
             return
 
+        id_programa = auto.programa_de_evidencia(id_evidencia[0])
         cargos = auto.listar_cargos_evidencia(evidencia[0])
 
         while True:
@@ -329,7 +341,13 @@ class acciones:
                     continue
 
                 for e in evaluadores:
-                    estado = "ASIGNADO" if e[3] > 0 else "disponible"
+                    if e[3] > 0:
+                        estado = "ASIGNADO"
+                    elif self.evalua_otro_programa(auto, e[0], id_programa):
+                        estado = "no disponible (ya evalua otro programa)"
+                    else:
+                        estado = "disponible"
+
                     print(f"   {e[0]:<6}{e[1] + ' ' + e[2]:<50}{estado}")
 
             id_evaluador = input("\ndigita el ID del evaluador a asignar (0 para terminar): ").strip()
@@ -345,6 +363,10 @@ class acciones:
 
             if persona is None:
                 print("\nese ID no es de un evaluador de esta evidencia")
+                continue
+
+            if self.evalua_otro_programa(auto, persona[0], id_programa):
+                print("\nesa persona tiene un cargo que solo puede evaluar un programa de formacion y ya evalua otro")
                 continue
 
             resultado = auto.asignar(id_evidencia[0], persona[0], usuario[0], MAXIMO_EVALUADORES)
