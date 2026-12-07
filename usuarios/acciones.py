@@ -40,7 +40,7 @@ class acciones:
 
         rol = ROLES[opcion]
 
-        usuario = modelo.Usuario(nombre, apellidos, email, password, documento, rol)
+        usuario = modelo.usuario(nombre, apellidos, email, password, documento, rol)
         registro = usuario.registrar()
 
         if registro[0] >= 1:
@@ -58,9 +58,13 @@ class acciones:
             usuario = modelo.usuario('', '', email, password)
             login = usuario.identificar()
 
-            if email == login[3]:
-                self.proximasAcciones(login)
+            correcto = (email == login[3])
         except Exception as e:
+            correcto = False
+
+        if correcto:
+            self.proximasAcciones(login)
+        else:
             print("login incorrecto !¡ intentalo mas tarde")
 
     def proximasAcciones(self, usuario):
