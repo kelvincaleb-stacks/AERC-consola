@@ -16,72 +16,12 @@ class acciones:
     def crear(self, usuario):
         print(f"\nOK {usuario[1]} !! vamos a crear una autoevaluacion...")
 
-        reg = modelo_registro.registro()
-
-        # paso 1: elegir el programa
-        print("\n--- 1. elige el programa de formacion ---")
-        filtro = input("escribe parte del nombre del programa (o enter para ver todos): ")
-        programas = reg.listar_programas(filtro)
-
-        if len(programas) == 0:
-            print("\nno se encontraron programas con ese nombre")
-            return
-
-        print("\n" + "=" * 100)
-        print(f"{'ID':<5}{'CODIGO':<14}{'PROGRAMA':<52}{'AREA'}")
-        print("=" * 100)
-        for p in programas:
-            print(f"{p[0]:<5}{p[1]:<14}{p[2][:50]:<52}{p[3]}")
-        print("=" * 100)
-
-        id_programa = input("\ndigita el ID del programa: ")
-
-        if not id_programa.isdigit():
-            print("\nel ID debe ser un numero")
-            return
-
-        programa = reg.buscar_programa(id_programa)
-
-        if programa is None:
-            print("\nese ID de programa no existe")
-            return
-
-        print(f"\nprograma elegido: {programa[2]} ({programa[1]})")
-
-        # paso 2: elegir el registro calificado ya creado para ese programa
-        print("\n--- 2. elige el registro calificado ---")
-        auto = modelo.autoevaluacion()
-        registros = auto.listar_registros(programa[0])
-
-        if len(registros) == 0:
-            print("\neste programa no tiene registros calificados, crealo primero con la opcion 1")
-            return
-
-        hoy = datetime.date.today()
-
-        print("\n" + "=" * 100)
-        print(f"{'ID':<5}{'CODIGO':<16}{'ESTADO':<16}{'CENTRO'}")
-        print("=" * 100)
-        for r in registros:
-            estado = "VIGENTE" if r[2] >= hoy else "VENCIDO"
-            print(f"{r[0]:<5}{r[1]:<16}{estado:<16}{r[3]}")
-        print("=" * 100)
-
-        id_registro = input("\ndigita el ID del registro calificado: ")
-
-        if not id_registro.isdigit():
-            print("\nel ID debe ser un numero")
-            return
-
-        registro = auto.buscar_registro(id_registro, programa[0])
+        registro = self.elegir_registro()
 
         if registro is None:
-            print("\nese registro no pertenece a este programa")
             return
 
-        print(f"\nregistro elegido: {registro[1]}")
-
-        # paso 3: usar la autoevaluacion en proceso o crear la que sigue
+        # usar la autoevaluacion en proceso o crear la que sigue
         auto = modelo.autoevaluacion(registro[0])
         existentes = auto.listar_por_registro()
         en_proceso = [a for a in existentes if a[2] == "en_proceso"]
@@ -106,9 +46,128 @@ class acciones:
                 print("\nno se pudo crear la autoevaluacion")
                 return
 
-        # paso 4: listar las condiciones
+        self.elegir_condicion(auto, usuario, False)
+
+    def renovar(self, usuario):
+        print(f"\nOK {usuario[1]} !! vamos a renovar un registro calificado...")
+
+        registro = self.elegir_registro()
+
+        if registro is None:
+            return
+
+        # la fecha de renovacion es 367 dias antes de que venza el registro
+        fecha_renovacion = registro[2] - datetime.timedelta(days=367)
+        print(f"\nfecha de renovacion de este registro: {fecha_renovacion}")
+
+        if datetime.date.today() < fecha_renovacion:
+            print("todavia no es tiempo de renovar este registro")
+            seguir = input("quieres continuar de todos modos? (s/n): ")
+
+            if seguir.lower() != "s":
+                print("\nOK, no se renovo nada")
+                return
+
+        # la autoevaluacion de renovacion es la numero 3
+        auto = modelo.autoevaluacion(registro[0])
+        renovacion = auto.buscar_renovacion()
+
+        if renovacion is not None:
+            if renovacion[2] != "en_proceso":
+                print("\neste registro ya tiene su autoevaluacion de renovacion cerrada")
+                return
+
+            auto.id = renovacion[0]
+            auto.numero = renovacion[1]
+            print("\nseguimos con la autoevaluacion de renovacion que esta en proceso")
+        else:
+            auto.numero = 3
+            guardar = auto.guardar()
+
+            if guardar[0] >= 1:
+                print(f"\nperfecto {usuario[1]}, se creo la autoevaluacion de renovacion con fecha de hoy")
+            else:
+                print("\nno se pudo crear la autoevaluacion de renovacion")
+                return
+
+        self.elegir_condicion(auto, usuario, True)
+
+    def elegir_registro(self):
+        reg = modelo_registro.registro()
+
+        # paso 1: elegir el programa
+        print("\n--- 1. elige el programa de formacion ---")
+        filtro = input("escribe parte del nombre del programa (o enter para ver todos): ")
+        programas = reg.listar_programas(filtro)
+
+        if len(programas) == 0:
+            print("\nno se encontraron programas con ese nombre")
+            return None
+
+        print("\n" + "=" * 100)
+        print(f"{'ID':<5}{'CODIGO':<14}{'PROGRAMA':<52}{'AREA'}")
+        print("=" * 100)
+        for p in programas:
+            print(f"{p[0]:<5}{p[1]:<14}{p[2][:50]:<52}{p[3]}")
+        print("=" * 100)
+
+        id_programa = input("\ndigita el ID del programa: ")
+
+        if not id_programa.isdigit():
+            print("\nel ID debe ser un numero")
+            return None
+
+        programa = reg.buscar_programa(id_programa)
+
+        if programa is None:
+            print("\nese ID de programa no existe")
+            return None
+
+        print(f"\nprograma elegido: {programa[2]} ({programa[1]})")
+
+        # paso 2: elegir el registro calificado ya creado para ese programa
+        print("\n--- 2. elige el registro calificado ---")
+        auto = modelo.autoevaluacion()
+        registros = auto.listar_registros(programa[0])
+
+        if len(registros) == 0:
+            print("\neste programa no tiene registros calificados, crealo primero con la opcion 1")
+            return None
+
+        hoy = datetime.date.today()
+
+        print("\n" + "=" * 100)
+        print(f"{'ID':<5}{'CODIGO':<16}{'ESTADO':<16}{'CENTRO'}")
+        print("=" * 100)
+        for r in registros:
+            estado = "VIGENTE" if r[2] >= hoy else "VENCIDO"
+            print(f"{r[0]:<5}{r[1]:<16}{estado:<16}{r[3]}")
+        print("=" * 100)
+
+        id_registro = input("\ndigita el ID del registro calificado: ")
+
+        if not id_registro.isdigit():
+            print("\nel ID debe ser un numero")
+            return None
+
+        registro = auto.buscar_registro(id_registro, programa[0])
+
+        if registro is None:
+            print("\nese registro no pertenece a este programa")
+            return None
+
+        print(f"\nregistro elegido: {registro[1]}")
+
+        return registro
+
+    def elegir_condicion(self, auto, usuario, solo_renovacion):
+        # paso 3: listar las condiciones (en la renovacion solo las que aplican)
         print("\n--- 3. elige la condicion ---")
-        condiciones = auto.listar_condiciones()
+
+        if solo_renovacion:
+            print("en la renovacion solo aplican estas condiciones:")
+
+        condiciones = auto.listar_condiciones(solo_renovacion)
 
         print("\n" + "=" * 80)
         print(f"{'ID':<5}{'CONDICION':<62}{'PESO'}")
@@ -123,15 +182,18 @@ class acciones:
             print("\nel ID debe ser un numero")
             return
 
-        condicion = auto.buscar_condicion(id_condicion)
+        condicion = auto.buscar_condicion(id_condicion, solo_renovacion)
 
         if condicion is None:
-            print("\nesa condicion no existe")
+            if solo_renovacion:
+                print("\nesa condicion no existe o no aplica en la renovacion")
+            else:
+                print("\nesa condicion no existe")
             return
 
         print(f"\ncondicion elegida: {condicion[1]}")
 
-        # paso 5: listar las evidencias de la condicion
+        # paso 4: listar las evidencias de la condicion
         print("\n--- 4. elige la evidencia ---")
         evidencias = auto.listar_evidencias(condicion[0])
 
@@ -154,7 +216,7 @@ class acciones:
             print("\nesa evidencia no existe en esta condicion")
             return
 
-        # paso 6: detalle de la evidencia
+        # paso 5: detalle de la evidencia
         print("\n--- DETALLE DE LA EVIDENCIA ---")
         print(f"Condicion: {condicion[1]}")
         print(f"Codigo:    {evidencia[1]}")
@@ -175,7 +237,7 @@ class acciones:
             print(f"Documento: {subida[0]}")
             print(f"Guardado:  {subida[1]}")
 
-        # paso 7: subir el documento desde el computador si todavia no esta subido
+        # paso 6: subir el documento desde el computador si todavia no esta subido
         if subida is None:
             subir = input("\nquieres subir el documento de esta evidencia? (s/n): ")
 
@@ -224,11 +286,59 @@ class acciones:
                 print("\nno se pudo subir el documento")
                 return
 
-        # paso 8: con el documento subido aparece la opcion de asignar evaluador
+        # paso 7: con el documento subido aparece la opcion de asignar evaluador
         print("\n   [1] Asignar evaluador")
         print("   [0] Volver al menu")
 
         opcion = input("   Opcion >> ")
 
         if opcion == "1":
-            print("\n(pendiente) asignar evaluador")
+            self.asignar_evaluador(auto, evidencia, usuario)
+
+    def asignar_evaluador(self, auto, evidencia, usuario):
+        id_evidencia = auto.buscar_id_evidencia(evidencia[0])
+
+        if id_evidencia is None:
+            print("\nprimero hay que subir el documento de la evidencia")
+            return
+
+        cargos = auto.listar_cargos_evidencia(evidencia[0])
+
+        while True:
+            print(f"\n--- 5. asignar evaluador a la evidencia {evidencia[1]} ---")
+            print("cargos que la evaluan:")
+
+            for cargo in cargos:
+                evaluadores = auto.listar_evaluadores(cargo[0], id_evidencia[0])
+
+                print(f"\n[{cargo[1]}]")
+
+                if len(evaluadores) == 0:
+                    print("   (no hay personas registradas con este cargo)")
+                    continue
+
+                for e in evaluadores:
+                    estado = "ASIGNADO" if e[3] > 0 else "disponible"
+                    print(f"   {e[0]:<6}{e[1] + ' ' + e[2]:<50}{estado}")
+
+            id_evaluador = input("\ndigita el ID del evaluador a asignar (0 para terminar): ").strip()
+
+            if id_evaluador == "0":
+                return
+
+            if not id_evaluador.isdigit():
+                print("\nel ID debe ser un numero")
+                continue
+
+            persona = auto.buscar_evaluador(id_evaluador, evidencia[0])
+
+            if persona is None:
+                print("\nese ID no es de un evaluador de esta evidencia")
+                continue
+
+            resultado = auto.asignar(id_evidencia[0], persona[0], usuario[0])
+
+            if resultado[0] >= 1:
+                print(f"\nperfecto {usuario[1]}, {persona[1]} {persona[2]} quedo asignado(a) a la evidencia {evidencia[1]}")
+            else:
+                print("\nno se pudo asignar (puede que ya estuviera asignado)")
