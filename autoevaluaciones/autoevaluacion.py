@@ -25,7 +25,7 @@ class autoevaluacion:
         return result
 
     def buscar_registro(self, id_registro, id_programa):
-        sql = """SELECT id_registro_calificado, codigo_registro
+        sql = """SELECT id_registro_calificado, codigo_registro, fecha_vencimiento_registro
                  FROM registro_calificado
                  WHERE id_registro_calificado = %s AND id_programaFK = %s"""
 
@@ -35,13 +35,25 @@ class autoevaluacion:
         return result
 
     def listar_por_registro(self):
+        # solo las de seguimiento: la 1 y la 2
         sql = """SELECT id_autoevaluacion, numero_autoevaluacion, estado_autoevaluacion
                  FROM autoevaluacion
-                 WHERE id_registro_calificadoFK = %s
+                 WHERE id_registro_calificadoFK = %s AND numero_autoevaluacion IN (1, 2)
                  ORDER BY numero_autoevaluacion"""
 
         cursor.execute(sql, (self.registro_id,))
         result = cursor.fetchall()
+
+        return result
+
+    def buscar_renovacion(self):
+        # la autoevaluacion de renovacion es la numero 3
+        sql = """SELECT id_autoevaluacion, numero_autoevaluacion, estado_autoevaluacion
+                 FROM autoevaluacion
+                 WHERE id_registro_calificadoFK = %s AND numero_autoevaluacion = 3"""
+
+        cursor.execute(sql, (self.registro_id,))
+        result = cursor.fetchone()
 
         return result
 
@@ -61,16 +73,24 @@ class autoevaluacion:
 
         return result
 
-    def listar_condiciones(self):
-        sql = "SELECT id_condicion, nombre_condicion, peso_condicion FROM condicion ORDER BY id_condicion"
+    def listar_condiciones(self, solo_renovacion=False):
+        sql = "SELECT id_condicion, nombre_condicion, peso_condicion FROM condicion"
+
+        if solo_renovacion:
+            sql += " WHERE aplica_renovacion = 1"
+
+        sql += " ORDER BY id_condicion"
 
         cursor.execute(sql)
         result = cursor.fetchall()
 
         return result
 
-    def buscar_condicion(self, id_condicion):
+    def buscar_condicion(self, id_condicion, solo_renovacion=False):
         sql = "SELECT id_condicion, nombre_condicion FROM condicion WHERE id_condicion = %s"
+
+        if solo_renovacion:
+            sql += " AND aplica_renovacion = 1"
 
         cursor.execute(sql, (id_condicion,))
         result = cursor.fetchone()
@@ -111,17 +131,87 @@ class autoevaluacion:
         result = cursor.fetchone()
 
         return result
+
     def guardar_evidencia(self, id_item, id_usuario, nombre, enlace):
         sql = """INSERT INTO evidencia
                  (id_autoevaluacionFK, id_itemFK, id_usuarioFK, nombre_evidencia, enlace_evidencia)
                  VALUES(%s, %s, %s, %s, %s)"""
 
         try:
-                cursor.execute(sql, (self.id, id_item, id_usuario, nombre, enlace))
-                database.commit()
-                result = [cursor.rowcount, self]
+            cursor.execute(sql, (self.id, id_item, id_usuario, nombre, enlace))
+            database.commit()
+            result = [cursor.rowcount, self]
         except:
-                database.rollback()
-                result = [0, self]
+            database.rollback()
+            result = [0, self]
+
+        return result
+
+    def buscar_id_evidencia(self, id_item):
+        sql = """SELECT id_evidencia
+                 FROM evidencia
+                 WHERE id_autoevaluacionFK = %s AND id_itemFK = %s
+                 ORDER BY id_evidencia DESC
+                 LIMIT 1"""
+
+        cursor.execute(sql, (self.id, id_item))
+        result = cursor.fetchone()
+
+        return result
+
+    def listar_cargos_evidencia(self, id_item):
+        sql = """SELECT c.id_cargo, c.nombre_cargo
+                 FROM item_cargo ic
+                 INNER JOIN cargo c ON ic.id_cargoFK = c.id_cargo
+                 WHERE ic.id_itemFK = %s
+                 ORDER BY c.nombre_cargo"""
+
+        cursor.execute(sql, (id_item,))
+        result = cursor.fetchall()
+
+        return result
+
+    def listar_evaluadores(self, id_cargo, id_evidencia):
+        sql = """SELECT u.id_usuario, u.nombres_usuario, u.apellidos_usuario,
+                        (SELECT COUNT(*) FROM asignacion a
+                         WHERE a.id_evidenciaFK = %s AND a.id_usuario_evaluadorFK = u.id_usuario) AS asignado
+                 FROM usuario_cargo uc
+                 INNER JOIN usuario u ON uc.id_usuarioFK = u.id_usuario
+                 WHERE uc.id_cargoFK = %s AND u.estado_usuario = 'activo'
+                 ORDER BY u.nombres_usuario, u.apellidos_usuario"""
+
+        cursor.execute(sql, (id_evidencia, id_cargo))
+        result = cursor.fetchall()
+
+        return result
+
+    def buscar_evaluador(self, id_usuario, id_item):
+        # solo sirve si la persona tiene uno de los cargos que pide la evidencia
+        sql = """SELECT u.id_usuario, u.nombres_usuario, u.apellidos_usuario
+                 FROM usuario u
+                 WHERE u.id_usuario = %s
+                   AND u.estado_usuario = 'activo'
+                   AND EXISTS (SELECT 1
+                               FROM usuario_cargo uc
+                               INNER JOIN item_cargo ic ON ic.id_cargoFK = uc.id_cargoFK
+                               WHERE uc.id_usuarioFK = u.id_usuario AND ic.id_itemFK = %s)"""
+
+        cursor.execute(sql, (id_usuario, id_item))
+        result = cursor.fetchone()
+
+        return result
+
+    def asignar(self, id_evidencia, id_evaluador, id_asigna):
+        sql = """INSERT INTO asignacion
+                 (id_evidenciaFK, id_usuario_evaluadorFK, id_usuario_asignaFK)
+                 VALUES(%s, %s, %s)"""
+
+        try:
+            cursor.execute(sql, (id_evidencia, id_evaluador, id_asigna))
+            database.commit()
+            result = [cursor.rowcount, self]
+        except:
+            database.rollback()
+            result = [0, self]
 
         return result
